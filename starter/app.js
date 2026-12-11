@@ -23,13 +23,13 @@ function shouldPowerCat() {
 }
 
 function shouldTransformCat() {
-  return shouldPowerCat() && state.formSeen;
+  return state.catSeen && state.formSeen;
 }
 
 function render() {
   const nextPowered = demoMode ? state.catSeen && state.itemSeen : shouldPowerCat();
   const nextTransformed = demoMode
-    ? state.catSeen && state.itemSeen && state.formSeen
+    ? state.catSeen && state.formSeen
     : shouldTransformCat();
   if (nextTransformed && !transformedModelRequested && !transformedModelFailed) {
     transformedModelRequested = true;
@@ -63,7 +63,7 @@ function render() {
   } else if (nextTransformed && !transformedModelReady) {
     message.textContent = 'กำลังโหลดโมเดลร่างแปลง…';
   } else if (nextTransformed) {
-    message.textContent = 'แมวแปลงร่างแล้ว!';
+    message.textContent = powered ? 'แมวได้พลังและแปลงร่างแล้ว!' : 'แมวแปลงร่างแล้ว!';
   } else if (powered) {
     message.textContent = 'แมวได้พลังแล้ว!';
   } else if (state.catSeen) {
@@ -71,7 +71,7 @@ function render() {
   } else if (state.itemSeen) {
     message.textContent = 'พบไอเท็ม · ขยับการ์ดแมวเข้ากล้อง';
   } else if (state.formSeen) {
-    message.textContent = 'พบการ์ดร่างแปลง · ส่องการ์ดแมวและไอเท็มด้วย';
+    message.textContent = 'พบการ์ดร่างแปลง · ขยับการ์ดแมวเข้ากล้อง';
   } else {
     message.textContent = 'ส่องการ์ดแมว ไอเท็ม หรือร่างแปลง';
   }
