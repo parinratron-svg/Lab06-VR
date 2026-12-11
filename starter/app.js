@@ -14,6 +14,9 @@ const message = document.querySelector('#message');
 const demoMode = new URLSearchParams(location.search).has('demo');
 const state = { catSeen: false, itemSeen: false, formSeen: false };
 let powered = false;
+let transformedModelRequested = false;
+let transformedModelReady = false;
+let transformedModelFailed = false;
 
 function shouldPowerCat() {
   return state.catSeen && state.itemSeen;
@@ -28,11 +31,16 @@ function render() {
   const nextTransformed = demoMode
     ? state.catSeen && state.itemSeen && state.formSeen
     : shouldTransformCat();
+  if (nextTransformed && !transformedModelRequested && !transformedModelFailed) {
+    transformedModelRequested = true;
+    transformedCatModel.setAttribute('src', 'assets/catgirl-transformed.glb');
+  }
+  const showTransformedModel = nextTransformed && transformedModelReady;
   catStatus.textContent = state.catSeen ? 'พบแล้ว' : 'ยังไม่พบ';
   itemStatus.textContent = state.itemSeen ? 'พบแล้ว' : 'ยังไม่พบ';
   formStatus.textContent = state.formSeen ? 'พบแล้ว' : 'ยังไม่พบ';
-  baseCatModel.setAttribute('visible', !nextTransformed);
-  transformedCatModel.setAttribute('visible', nextTransformed);
+  baseCatModel.setAttribute('visible', !showTransformedModel);
+  transformedCatModel.setAttribute('visible', showTransformedModel);
 
   if (nextPowered !== powered) {
     powered = nextPowered;
@@ -50,7 +58,11 @@ function render() {
     }
   }
 
-  if (nextTransformed) {
+  if (nextTransformed && transformedModelFailed) {
+    message.textContent = 'โหลดโมเดลร่างแปลงไม่สำเร็จ · ตรวจไฟล์ catgirl-transformed.glb';
+  } else if (nextTransformed && !transformedModelReady) {
+    message.textContent = 'กำลังโหลดโมเดลร่างแปลง…';
+  } else if (nextTransformed) {
     message.textContent = 'แมวแปลงร่างแล้ว!';
   } else if (powered) {
     message.textContent = 'แมวได้พลังแล้ว!';
@@ -64,6 +76,15 @@ function render() {
     message.textContent = 'ส่องการ์ดแมว ไอเท็ม หรือร่างแปลง';
   }
 }
+
+transformedCatModel.addEventListener('model-loaded', () => {
+  transformedModelReady = true;
+  render();
+});
+transformedCatModel.addEventListener('model-error', () => {
+  transformedModelFailed = true;
+  render();
+});
 
 function watchTarget(target, key) {
   target.addEventListener('targetFound', () => {
