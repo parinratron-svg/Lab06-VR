@@ -13,9 +13,7 @@ const state = { catSeen: false, itemSeen: false };
 let powered = false;
 
 function shouldPowerCat() {
-  // TODO: แก้บรรทัด return false ด้านล่าง ให้ตรวจ state.catSeen และ state.itemSeen ด้วย &&
-  // ให้คืน true เฉพาะเมื่อทั้งสองค่าเป็น true พร้อมกัน ถ้าหายไปหนึ่งใบต้องคืน false
-  return false;
+  return state.catSeen && state.itemSeen;
 }
 
 function render() {
